@@ -3,6 +3,14 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+watch.py
+detection_failed.log
+detection_success.log
+detector_steps.md
+attack_notes.md
+LOG_SOURCES_REF.md
+SETUP_RECON.md
+
 # C extensions
 *.so
 
