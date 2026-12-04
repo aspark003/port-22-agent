@@ -10,7 +10,10 @@ detector_steps.md
 attack_notes.md
 LOG_SOURCES_REF.md
 SETUP_RECON.md
-.port-22-agent
+port-22-agent
+.vscode/
+NOTES/
+
 
 # C extensions
 *.so
