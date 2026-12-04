@@ -1,5 +1,7 @@
+import asyncio
+import json
 import ollama
-from eyes import journal_entries
+from eyes import JOURNALCTL, main
 
 SYSTEM_RULES = """Role: You are the port-22 agent, a Tier 2 SOC analyst with sole responsibility for SSH (port 22) on a single Linux host in WSL. 
                   You oversee all activity on this port: incoming connections, pre-authentication probes and scans, authentication attempts (password and key), 
@@ -44,16 +46,22 @@ ANSWER_SHAPE = {
 
 print("Eyes and brain on. Watching...")
 
-for line in journal_entries():
-    reply = ollama.chat(
-        model="llama3.1:8b",
-        messages=[
-            {"role": "system", "content": SYSTEM_RULES},
-            {"role": "user", "content": line},
-        ],
-        format=ANSWER_SHAPE,
-        options={"temperature": 0},
-    )
-    print(line, end="")
-    print(reply["message"]["content"])
-    print("-" * 40)
+
+async def run() -> None:
+    async for entry in main(JOURNALCTL):
+        line = json.dumps(entry) if isinstance(entry, dict) else str(entry)
+        reply = ollama.chat(
+            model="llama3.1:8b",
+            messages=[
+                {"role": "system", "content": SYSTEM_RULES},
+                {"role": "user", "content": line},
+            ],
+            format=ANSWER_SHAPE,
+            options={"temperature": 0},
+        )
+        print(line, end="" if line.endswith("\n") else "\n")
+        print(reply["message"]["content"])
+        print("-" * 40)
+
+
+asyncio.run(run())
